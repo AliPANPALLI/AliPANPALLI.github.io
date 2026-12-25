@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAFOD · Manisa Fotoğraf Derneği</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;background:#151515;color:#E8E8E8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+  h1{margin:0;font-size:28px;letter-spacing:.04em}
+  .bar{display:flex;gap:6px}.bar i{width:34px;height:6px;border-radius:3px;display:block}
+  p{margin:0;color:#A9ADB1;max-width:420px;line-height:1.5}
+  a{color:#F2C230}
+</style>
+</head>
+<body>
+<main>
+  <h1>MAFOD</h1>
+  <div class="bar"><i style="background:#6BB64A"></i><i style="background:#F2C230"></i><i style="background:#2FB5C9"></i><i style="background:#EE7D2B"></i></div>
+  <p id="msg">Siteye yönlendiriliyorsunuz…</p>
+</main>
+<script>
+  // The site runs on the association's own server; its address can change, this page always knows the current one.
+  (async () => {
+    const msg = document.getElementById('msg');
+    try {
+      const res = await fetch('url.json?t=' + Date.now(), { cache: 'no-store' });
+      const { url } = await res.json();
+      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw new Error('bad url');
+      const path = location.pathname.replace(/^\/+/, '/');
+      location.replace(url + (path === '/404.html' ? '/' : path) + location.search + location.hash);
+    } catch {
+      msg.textContent = 'Site şu an kapalı ya da bakımda. Lütfen biraz sonra tekrar deneyin.';
+    }
+  })();
+</script>
+</body>
+</html>
