@@ -21,15 +21,25 @@
   <p id="msg">Siteye yönlendiriliyorsunuz…</p>
 </main>
 <script>
-  // The site runs on the association's own server; its address can change, this page always knows the current one.
+  // The site runs on the association's own server behind several free tunnels whose addresses can change.
+  // This page always knows the current ones, spreads visitors across them and keeps each visitor on the
+  // same one (a login belongs to one address).
   (async () => {
     const msg = document.getElementById('msg');
+    const ok = u => typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u);
     try {
       const res = await fetch('url.json?t=' + Date.now(), { cache: 'no-store' });
-      const { url } = await res.json();
-      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw new Error('bad url');
+      const data = await res.json();
+      const urls = (Array.isArray(data.urls) ? data.urls : [data.url]).filter(ok);
+      if (!urls.length) throw new Error('no address');
+      let pick = null;
+      try { pick = localStorage.getItem('mafod-door'); } catch {}
+      if (!urls.includes(pick)) {
+        pick = urls[Math.floor(Math.random() * urls.length)];
+        try { localStorage.setItem('mafod-door', pick); } catch {}
+      }
       const path = location.pathname.replace(/^\/+/, '/');
-      location.replace(url + (path === '/404.html' ? '/' : path) + location.search + location.hash);
+      location.replace(pick + (path === '/404.html' ? '/' : path) + location.search + location.hash);
     } catch {
       msg.textContent = 'Site şu an kapalı ya da bakımda. Lütfen biraz sonra tekrar deneyin.';
     }
